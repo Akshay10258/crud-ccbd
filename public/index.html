@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banking System UI</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem;
+      background: #f8f9fa;
+    }
+    form {
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+    }
+    label {
+      display: block;
+      margin-top: 1rem;
+    }
+    input, select {
+      width: 100%;
+      padding: 0.5rem;
+      margin-top: 0.2rem;
+    }
+    button {
+      margin-top: 1rem;
+      padding: 0.5rem 1rem;
+    }
+    .output {
+      margin-top: 1rem;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <h1>Banking System</h1>
+
+  <!-- Customer Form -->
+  <form id="customerForm">
+    <h2>Create Customer</h2>
+    <label>Name: <input type="text" id="customerName" required></label>
+    <label>Email: <input type="email" id="customerEmail" required></label>
+    <button type="submit">Create Customer</button>
+    <div class="output" id="customerOutput"></div>
+  </form>
+
+  <!-- Account Form -->
+  <form id="accountForm">
+    <h2>Create Account</h2>
+    <label>Customer ID: <input type="text" id="accountCustomerId" required></label>
+    <label>Type:
+      <select id="accountType">
+        <option value="savings">Savings</option>
+        <option value="current">Current</option>
+      </select>
+    </label>
+    <button type="submit">Create Account</button>
+    <div class="output" id="accountOutput"></div>
+  </form>
+
+  <!-- Deposit Form -->
+  <form id="depositForm">
+    <h2>Deposit</h2>
+    <label>Account ID: <input type="text" id="depositAccountId" required></label>
+    <label>Amount: <input type="number" id="depositAmount" required></label>
+    <button type="submit">Deposit</button>
+    <div class="output" id="depositOutput"></div>
+  </form>
+
+  <!-- Withdraw Form -->
+  <form id="withdrawForm">
+    <h2>Withdraw</h2>
+    <label>Account ID: <input type="text" id="withdrawAccountId" required></label>
+    <label>Amount: <input type="number" id="withdrawAmount" required></label>
+    <button type="submit">Withdraw</button>
+    <div class="output" id="withdrawOutput"></div>
+  </form>
+
+  <script>
+    const api = "http://localhost:3000";
+
+    // Create Customer
+    document.getElementById("customerForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("customerName").value;
+      const email = document.getElementById("customerEmail").value;
+      const res = await fetch(`${api}/customers`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email })
+      });
+      const data = await res.json();
+      document.getElementById("customerOutput").textContent = `Created customer with ID: ${data.id}`;
+    };
+
+    // Create Account
+    document.getElementById("accountForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const customerId = document.getElementById("accountCustomerId").value;
+      const type = document.getElementById("accountType").value;
+      const res = await fetch(`${api}/accounts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customerId, type })
+      });
+      const data = await res.json();
+      document.getElementById("accountOutput").textContent = `Created account with ID: ${data.id}, Balance: ${data.balance}`;
+    };
+
+    // Deposit
+    document.getElementById("depositForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const accountId = document.getElementById("depositAccountId").value;
+      const amount = parseFloat(document.getElementById("depositAmount").value);
+      const res = await fetch(`${api}/transactions/deposit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accountId, amount })
+      });
+      const data = await res.json();
+      document.getElementById("depositOutput").textContent = `New balance for account ${data.id}: ${data.balance}`;
+    };
+
+    // Withdraw
+    document.getElementById("withdrawForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const accountId = document.getElementById("withdrawAccountId").value;
+      const amount = parseFloat(document.getElementById("withdrawAmount").value);
+      const res = await fetch(`${api}/transactions/withdraw`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accountId, amount })
+      });
+      const data = await res.json();
+      document.getElementById("withdrawOutput").textContent = `New balance for account ${data.id}: ${data.balance}`;
+    };
+  </script>
+</body>
+</html>
