@@ -3,7 +3,7 @@ const path = require("path"); // ✅ Add this
 const bodyParser = require("body-parser");
 const { sequelize } = require("./models");
 
-const customerRoutes = require("./routes/customerRoutes");
+const customerRoutes = require("./routes/customerroutes");
 const accountRoutes = require("./routes/accountRoutes");
 const transactionRoutes = require("./routes/transactionRoutes");
 
